@@ -3,77 +3,55 @@ package com.example.missensores;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.ListView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private ListView listaSensores;
-    private Button btnActuaizar;
+    private RecyclerView rvSensores;
+    private Button btnSensores;
 
-    //admin de sensores
     private SensorManager gestorSensores;
-
+    private final List<Sensor> sensores = new ArrayList<>();
+    private SensorAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        listaSensores=findViewById(R.id.ListaSensores);
-        btnActuaizar=findViewById(R.id.btnSensores);
+        rvSensores = findViewById(R.id.rvSensores);
+        btnSensores = findViewById(R.id.btnSensores);
 
-        //lamar al servicio de sensores
+        // 2 columnas en vertical
+        rvSensores.setLayoutManager(new GridLayoutManager(this, 2));
+        rvSensores.setHasFixedSize(true);
+
+        adapter = new SensorAdapter(sensores);
+        rvSensores.setAdapter(adapter);
+
         gestorSensores = (SensorManager) getSystemService(SENSOR_SERVICE);
 
-        //METODO QUE CARGA L LISTA DE SENSORES DEL DISPOSITIVO
-
-        //cargarSensores();
-
-        btnActuaizar.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                cargarSensores();
-                Toast.makeText(MainActivity.this,"Lista actuakizada!!!",Toast.LENGTH_LONG).show();
-            }
+        btnSensores.setOnClickListener(v -> {
+            cargarSensores();
+            Toast.makeText(this, "Lista actualizada", Toast.LENGTH_SHORT).show();
         });
 
-
-
-
-
+        // Carga inicial
+        cargarSensores();
     }
 
     private void cargarSensores() {
         List<Sensor> lista = gestorSensores.getSensorList(Sensor.TYPE_ALL);
-        List<String> nombreSensores = new ArrayList<>();
-
-        for (Sensor sensor:lista) {
-            nombreSensores.add(sensor.getName());
-
-        }
-
-        ArrayAdapter<String> adaptador = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_list_item_1,
-                nombreSensores
-        );
-
-        listaSensores.setAdapter(adaptador);
-
-
+        sensores.clear();
+        sensores.addAll(lista);
+        adapter.notifyDataSetChanged();
     }
 }
