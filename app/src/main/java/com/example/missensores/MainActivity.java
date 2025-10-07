@@ -30,7 +30,7 @@ public class MainActivity extends AppCompatActivity {
         rvSensores = findViewById(R.id.rvSensores);
         btnSensores = findViewById(R.id.btnSensores);
 
-        // 2 columnas en vertical
+        // Manager para hacer 2 columnas en vertical
         rvSensores.setLayoutManager(new GridLayoutManager(this, 2));
         rvSensores.setHasFixedSize(true);
 
@@ -44,7 +44,7 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Lista actualizada", Toast.LENGTH_SHORT).show();
         });
 
-        // Carga inicial
+        // Metodo de carga inicial
         cargarSensores();
     }
 
